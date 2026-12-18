@@ -18,6 +18,13 @@ export const networkApi = {
 
     return data;
   },
+  async getSentRequests() {
+  const { data } = await api.get<ConnectionWithUser[]>(
+    "/connections/sent"
+  );
+
+  return data;
+},
 
   async getSuggestions() {
     const { data } =

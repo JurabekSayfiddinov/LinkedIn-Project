@@ -8,6 +8,7 @@ import {
   Check,
   X,
   UserMinus,
+  Send,
 } from "lucide-react";
 
 import { networkApi } from "@/lib/network-api";
@@ -61,6 +62,9 @@ export default function NetworkPage() {
   const [connections, setConnections] = useState<
     ConnectionWithUser[]
   >([]);
+  const [sentRequests, setSentRequests] = useState<
+  ConnectionWithUser[]
+>([]);
 
   const [requests, setRequests] = useState<
     ConnectionWithUser[]
@@ -70,32 +74,38 @@ export default function NetworkPage() {
     []
   );
 
-  const [tab, setTab] = useState<
-    "discover" | "requests" | "connections"
-  >("discover");
+const [tab, setTab] = useState<
+  "discover" | "requests" | "sent" | "connections"
+>("discover");
 
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  const loadNetwork = useCallback(async () => {
-    try {
-      const [connections, requests, suggestions] =
-        await Promise.all([
-          networkApi.getConnections(),
-          networkApi.getRequests(),
-          networkApi.getSuggestions(),
-        ]);
+ const loadNetwork = useCallback(async () => {
+  try {
+    const [
+      connections,
+      requests,
+      suggestions,
+      sentRequests,
+    ] = await Promise.all([
+      networkApi.getConnections(),
+      networkApi.getRequests(),
+      networkApi.getSuggestions(),
+      networkApi.getSentRequests(),
+    ]);
 
-      setConnections(connections);
-      setRequests(requests);
-      setSuggestions(suggestions);
-    } catch (error) {
-      setError(getErrorMessage(error));
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+    setConnections(connections);
+    setRequests(requests);
+    setSuggestions(suggestions);
+    setSentRequests(sentRequests);
+  } catch (error) {
+    setError(getErrorMessage(error));
+  } finally {
+    setLoading(false);
+  }
+}, []);
 
   useEffect(() => {
     void loadNetwork();
@@ -292,6 +302,74 @@ export default function NetworkPage() {
               </div>
             </div>
           )}
+
+          <button
+  onClick={() => setTab("sent")}
+  className={`flex w-full items-center gap-3 rounded-lg p-3 ${
+    tab === "sent"
+      ? "bg-blue-50 text-blue-700"
+      : "hover:bg-slate-50"
+  }`}
+>
+  <Send size={20} />
+
+  Sent requests
+
+  <span className="ml-auto font-semibold">
+    {sentRequests.length}
+  </span>
+</button>
+{/* Sent requests */}
+{tab === "sent" && (
+  <div className="rounded-2xl border border-slate-200 bg-white p-6">
+    <h2 className="mb-5 text-xl font-bold">
+      Sent requests ({sentRequests.length})
+    </h2>
+
+    {sentRequests.length === 0 && (
+      <div className="py-10 text-center">
+        <Send
+          size={35}
+          className="mx-auto text-slate-300"
+        />
+
+        <p className="mt-3 text-slate-500">
+          No pending sent requests
+        </p>
+      </div>
+    )}
+
+    <div className="divide-y divide-slate-100">
+      {sentRequests.map((request) => (
+        <div
+          key={request.id}
+          className="flex flex-wrap items-center justify-between gap-4 py-5"
+        >
+          <UserInfo user={request.user} />
+
+          <div className="flex items-center gap-3">
+            <span className="rounded-full bg-amber-50 px-3 py-1 text-sm font-medium text-amber-700">
+              Pending
+            </span>
+
+            <button
+              disabled={busy}
+              onClick={() =>
+                handleAction(() =>
+                  networkApi.removeConnection(request.id)
+                )
+              }
+              className="flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+            >
+              <X size={16} />
+              Cancel
+            </button>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+)}
 
           {/* Connections */}
           {tab === "connections" && (
