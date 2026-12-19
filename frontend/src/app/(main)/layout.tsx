@@ -32,19 +32,17 @@ export default function MainLayout({
 
   if (!initialized || !user) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        Loading...
+      <div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-bg-page">
+        <div className="w-10 h-10 rounded-full border-4 border-border border-t-brand animate-spin" />
+        <span className="text-sm text-text-muted">Загрузка…</span>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-100">
+    <div className="min-h-screen bg-bg-page">
       <Header />
-
-      <main className="max-w-7xl mx-auto px-4 py-6">
-        {children}
-      </main>
+      <main>{children}</main>
     </div>
   );
 }

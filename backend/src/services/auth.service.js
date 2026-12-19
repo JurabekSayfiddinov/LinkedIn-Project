@@ -70,6 +70,13 @@ export async function register(data) {
     experience: [],
     education: [],
     skills: [],
+    school: "",
+    industry: "",
+    premium: false,
+    verified: false,
+    openToWork: false,
+    coverDesign: "gradient-circles",
+    urlSlug: `${firstName.trim().toLowerCase()}-${lastName.trim().toLowerCase()}-${randomUUID().slice(0, 5)}`,
     createdAt: new Date().toISOString(),
   };
 
