@@ -19,7 +19,7 @@ export async function updateProfile(req, res) {
     req.body ?? {}
   );
 
-  res.status(200).json(user);
+  res.status(200).json({ user });
 }
 
 // SEARCH USERS
@@ -43,7 +43,7 @@ export async function addExperience(req, res) {
     req.body ?? {}
   );
 
-  res.status(201).json(user);
+  res.status(201).json({ user, experience: user.experience });
 }
 
 // UPDATE EXPERIENCE
@@ -54,7 +54,7 @@ export async function updateExperience(req, res) {
     req.body ?? {}
   );
 
-  res.status(200).json(user);
+  res.status(200).json({ user, experience: user.experience });
 }
 
 // DELETE EXPERIENCE
@@ -64,7 +64,7 @@ export async function deleteExperience(req, res) {
     req.params.expId
   );
 
-  res.status(200).json(user);
+  res.status(200).json({ user, experience: user.experience });
 }
 
 // ADD EDUCATION
@@ -74,7 +74,7 @@ export async function addEducation(req, res) {
     req.body ?? {}
   );
 
-  res.status(201).json(user);
+  res.status(201).json({ user, education: user.education });
 }
 
 // DELETE EDUCATION
@@ -84,7 +84,7 @@ export async function deleteEducation(req, res) {
     req.params.eduId
   );
 
-  res.status(200).json(user);
+  res.status(200).json({ user, education: user.education });
 }
 
 // ADD SKILL
@@ -94,7 +94,7 @@ export async function addSkill(req, res) {
     req.body?.skill
   );
 
-  res.status(201).json(user);
+  res.status(201).json({ user, skills: user.skills });
 }
 
 // DELETE SKILL
@@ -104,7 +104,7 @@ export async function deleteSkill(req, res) {
     req.body?.skill
   );
 
-  res.status(200).json(user);
+  res.status(200).json({ user, skills: user.skills });
 }
 
 

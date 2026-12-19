@@ -7,20 +7,20 @@ import type {
 export const networkApi = {
   async getConnections() {
     const { data } =
-      await api.get<ConnectionWithUser[]>("/connections");
+      await api.get<ConnectionWithUser[]>("/api/connections");
 
     return data;
   },
 
   async getRequests() {
     const { data } =
-      await api.get<ConnectionWithUser[]>("/connections/requests");
+      await api.get<ConnectionWithUser[]>("/api/connections/requests");
 
     return data;
   },
   async getSentRequests() {
   const { data } = await api.get<ConnectionWithUser[]>(
-    "/connections/sent"
+    "/api/connections/sent"
   );
 
   return data;
@@ -28,28 +28,28 @@ export const networkApi = {
 
   async getSuggestions() {
     const { data } =
-      await api.get<PublicUser[]>("/users/suggestions");
+      await api.get<PublicUser[]>("/api/users/suggestions");
 
     return data;
   },
 
   async sendRequest(userId: string) {
-    const { data } = await api.post(`/connections/${userId}`);
+    const { data } = await api.post(`/api/connections/${userId}`);
     return data;
   },
 
   async acceptRequest(id: string) {
-    const { data } = await api.put(`/connections/${id}/accept`);
+    const { data } = await api.put(`/api/connections/${id}/accept`);
     return data;
   },
 
   async declineRequest(id: string) {
-    const { data } = await api.put(`/connections/${id}/decline`);
+    const { data } = await api.put(`/api/connections/${id}/decline`);
     return data;
   },
 
   async removeConnection(id: string) {
-    const { data } = await api.delete(`/connections/${id}`);
+    const { data } = await api.delete(`/api/connections/${id}`);
     return data;
   },
 };

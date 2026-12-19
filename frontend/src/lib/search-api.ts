@@ -6,7 +6,7 @@ export async function searchUsers(
   signal?: AbortSignal
 ) {
   const { data } = await api.get<PublicUser[]>(
-    "/users/search",
+    "/api/users/search",
     {
       params: { q: query },
       signal,
