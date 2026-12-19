@@ -1,3 +1,4 @@
+
 import { create } from "zustand";
 import { api } from "@/lib/api";
 
@@ -11,6 +12,7 @@ import type {
 interface AuthStore {
   user: User | null;
   initialized: boolean;
+  setUser: (user: User | null) => void;
   login: (data: LoginData) => Promise<void>;
   register: (data: RegisterData) => Promise<void>;
   fetchMe: () => Promise<void>;
@@ -21,9 +23,11 @@ export const useAuthStore = create<AuthStore>((set) => ({
   user: null,
   initialized: false,
 
+  setUser: (user) => set({ user }),
+
   login: async (data) => {
     const res = await api.post<AuthResponse>(
-      "/auth/login",
+      "/api/auth/login",
       data
     );
 
@@ -37,7 +41,7 @@ export const useAuthStore = create<AuthStore>((set) => ({
 
   register: async (data) => {
     const res = await api.post<AuthResponse>(
-      "/auth/register",
+      "/api/auth/register",
       data
     );
 
@@ -59,7 +63,7 @@ export const useAuthStore = create<AuthStore>((set) => ({
       }
 
       const res = await api.get<{ user: User }>(
-        "/auth/me"
+        "/api/auth/me"
       );
 
       set({ user: res.data.user });

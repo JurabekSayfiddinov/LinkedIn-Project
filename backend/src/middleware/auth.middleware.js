@@ -38,3 +38,18 @@ export async function authMiddleware(req, res, next) {
 
   next();
 }
+
+export async function optionalAuth(req, res, next) {
+  const authorization = req.headers.authorization;
+  if (!authorization?.startsWith("Bearer ")) return next();
+
+  try {
+    const token = authorization.split(" ")[1];
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const users = await readData("users.json");
+    req.user = users.find((item) => item.id === decoded.userId) || null;
+  } catch {
+    req.user = null;
+  }
+  next();
+}

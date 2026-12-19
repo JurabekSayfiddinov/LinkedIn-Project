@@ -16,6 +16,7 @@ export async function createNotification({
     userId,
     type,
     fromUserId,
+    actorId: fromUserId,
     ...(postId ? { postId } : {}),
     read: false,
     createdAt: new Date().toISOString(),

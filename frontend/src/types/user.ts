@@ -8,6 +8,13 @@ export interface User {
   about: string;
   avatarUrl: string;
   coverUrl: string;
+  coverDesign?: string;
+  school?: string;
+  industry?: string;
+  openToWork?: boolean;
+  verified?: boolean;
+  premium?: boolean;
+  urlSlug?: string;
   experience: Experience[];
   education: Education[];
   skills: string[];

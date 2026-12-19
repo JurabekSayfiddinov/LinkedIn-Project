@@ -43,32 +43,67 @@ async function changeUser(id, callback) {
 export async function getUser(id, currentUserId) {
   const users = await readData("users.json");
   const connections = await readData("connections.json");
+  const follows = await readData("follows.json").catch(() => []);
 
   const user = findUser(users, id);
+
+  const senderOf = (item) => item.senderId ?? item.userId;
+  const receiverOf = (item) => item.receiverId ?? item.connectedUserId;
 
   const connectionsCount = connections.filter(
     (item) =>
       item.status === "accepted" &&
-      (item.senderId === id || item.receiverId === id)
+      (senderOf(item) === id || receiverOf(item) === id)
   ).length;
 
-  const connection = connections.find(
-    (item) =>
-      item.status !== "declined" &&
-      (
-        (item.senderId === currentUserId &&
-          item.receiverId === id) ||
-        (item.receiverId === currentUserId &&
-          item.senderId === id)
+  const connection = currentUserId
+    ? connections.find(
+        (item) =>
+          item.status !== "declined" &&
+          ((senderOf(item) === currentUserId && receiverOf(item) === id) ||
+            (receiverOf(item) === currentUserId && senderOf(item) === id))
       )
-  );
+    : null;
+
+  let connectionStatus = null;
+  if (connection) {
+    if (connection.status === "accepted") {
+      connectionStatus = "connected";
+    } else if (connection.status === "pending") {
+      connectionStatus =
+        senderOf(connection) === currentUserId
+          ? "pending-sent"
+          : "pending-received";
+    }
+  }
+
+  const followersCount = follows.filter(
+    (f) => f.followType === "user" && f.followId === id
+  ).length;
+
+  const isFollowing = currentUserId
+    ? follows.some(
+        (f) =>
+          f.followerId === currentUserId &&
+          f.followType === "user" &&
+          f.followId === id
+      )
+    : false;
 
   return {
-    ...(id === currentUserId
-      ? ownUser(user)
-      : publicUser(user)),
+    ...(id === currentUserId ? ownUser(user) : publicUser(user)),
     connectionsCount,
-    connection: connection || null,
+    connectionStatus,
+    connectionId: connection?.id || null,
+    isFollowing,
+    followersCount,
+    connection: connection
+      ? {
+          ...connection,
+          senderId: senderOf(connection),
+          receiverId: receiverOf(connection),
+        }
+      : null,
   };
 }
 
@@ -82,9 +117,19 @@ export async function updateProfile(id, data) {
     "about",
     "avatarUrl",
     "coverUrl",
+    "school",
+    "industry",
+    "coverDesign",
+    "urlSlug",
   ];
 
   return changeUser(id, (user) => {
+    for (const field of ["openToWork", "verified", "premium"]) {
+      if (data[field] === undefined) continue;
+      if (typeof data[field] !== "boolean") fail(`Invalid ${field}`);
+      user[field] = data[field];
+    }
+
     for (const field of fields) {
       if (data[field] === undefined) continue;
 
@@ -127,7 +172,7 @@ export async function searchUsers(query) {
       ? query.trim().toLowerCase()
       : "";
 
-  if (!q) return [];
+  if (!q) return users.map(publicUser);
 
   return users
     .filter((user) =>
@@ -148,12 +193,12 @@ export async function getSuggestions(id) {
   for (const item of connections) {
     if (item.status === "declined") continue;
 
-    if (item.senderId === id) {
-      excluded.add(item.receiverId);
+    if ((item.senderId ?? item.userId) === id) {
+      excluded.add(item.receiverId ?? item.connectedUserId);
     }
 
-    if (item.receiverId === id) {
-      excluded.add(item.senderId);
+    if ((item.receiverId ?? item.connectedUserId) === id) {
+      excluded.add(item.senderId ?? item.userId);
     }
   }
 

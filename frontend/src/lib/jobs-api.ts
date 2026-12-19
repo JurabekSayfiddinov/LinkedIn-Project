@@ -12,7 +12,7 @@ export const jobsApi = {
     filters: JobFilters,
     signal?: AbortSignal
   ) {
-    const { data } = await api.get<Job[]>("/jobs", {
+    const { data } = await api.get<Job[]>("/api/jobs", {
       params: filters,
       signal,
     });
@@ -21,14 +21,14 @@ export const jobsApi = {
   },
 
   async getJobById(id: string) {
-    const { data } = await api.get<Job>(`/jobs/${id}`);
+    const { data } = await api.get<Job>(`/api/jobs/${id}`);
 
     return data;
   },
 
   async applyForJob(id: string, values: ApplyData) {
     const { data } = await api.post<Application>(
-      `/jobs/${id}/apply`,
+      `/api/jobs/${id}/apply`,
       values
     );
 

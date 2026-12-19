@@ -11,6 +11,9 @@ function publicUser(user) {
   return profile;
 }
 
+function connectionSender(connection) { return connection.senderId ?? connection.userId; }
+function connectionReceiver(connection) { return connection.receiverId ?? connection.connectedUserId; }
+
 // GET MY CONNECTIONS
 export async function getConnections(userId) {
   const connections = await readData("connections.json");
@@ -20,14 +23,14 @@ export async function getConnections(userId) {
     .filter(
       (item) =>
         item.status === "accepted" &&
-        (item.senderId === userId ||
-          item.receiverId === userId)
+        (connectionSender(item) === userId ||
+          connectionReceiver(item) === userId)
     )
     .flatMap((connection) => {
       const otherId =
-        connection.senderId === userId
-          ? connection.receiverId
-          : connection.senderId;
+        connectionSender(connection) === userId
+          ? connectionReceiver(connection)
+          : connectionSender(connection);
 
       const user = users.find((item) => item.id === otherId);
 
@@ -48,12 +51,12 @@ export async function getRequests(userId) {
   return connections
     .filter(
       (item) =>
-        item.receiverId === userId &&
+        connectionReceiver(item) === userId &&
         item.status === "pending"
     )
     .flatMap((connection) => {
       const sender = users.find(
-        (user) => user.id === connection.senderId
+        (user) => user.id === connectionSender(connection)
       );
 
       if (!sender) return [];
@@ -82,10 +85,10 @@ export async function sendRequest(senderId, receiverId) {
   const existing = connections.find(
     (item) =>
       (
-        (item.senderId === senderId &&
-          item.receiverId === receiverId) ||
-        (item.senderId === receiverId &&
-          item.receiverId === senderId)
+        (connectionSender(item) === senderId &&
+          connectionReceiver(item) === receiverId) ||
+        (connectionSender(item) === receiverId &&
+          connectionReceiver(item) === senderId)
       ) &&
       item.status !== "declined"
   );
@@ -98,6 +101,8 @@ export async function sendRequest(senderId, receiverId) {
     id: randomUUID(),
     senderId,
     receiverId,
+    userId: senderId,
+    connectedUserId: receiverId,
     status: "pending",
     createdAt: new Date().toISOString(),
   };
@@ -109,7 +114,7 @@ export async function sendRequest(senderId, receiverId) {
   await createNotification({
     userId: receiverId,
     fromUserId: senderId,
-    type: "request",
+    type: "connection",
   });
 
   return newConnection;
@@ -127,7 +132,7 @@ export async function acceptRequest(id, userId) {
     fail("Connection not found", 404);
   }
 
-  if (connection.receiverId !== userId) {
+  if (connectionReceiver(connection) !== userId) {
     fail("Forbidden", 403);
   }
 
@@ -140,7 +145,7 @@ export async function acceptRequest(id, userId) {
   await writeData("connections.json", connections);
 
   await createNotification({
-    userId: connection.senderId,
+    userId: connectionSender(connection),
     fromUserId: userId,
     type: "accepted",
   });
@@ -160,7 +165,7 @@ export async function declineRequest(id, userId) {
     fail("Connection not found", 404);
   }
 
-  if (connection.receiverId !== userId) {
+  if (connectionReceiver(connection) !== userId) {
     fail("Forbidden", 403);
   }
 
@@ -188,8 +193,8 @@ export async function removeConnection(id, userId) {
   }
 
   if (
-    connection.senderId !== userId &&
-    connection.receiverId !== userId
+    connectionSender(connection) !== userId &&
+    connectionReceiver(connection) !== userId
   ) {
     fail("Forbidden", 403);
   }
@@ -212,12 +217,12 @@ export async function getSentRequests(userId) {
   return connections
     .filter(
       (connection) =>
-        connection.senderId === userId &&
+        connectionSender(connection) === userId &&
         connection.status === "pending"
     )
     .flatMap((connection) => {
       const user = users.find(
-        (user) => user.id === connection.receiverId
+        (user) => user.id === connectionReceiver(connection)
       );
 
       if (!user) return [];
