@@ -22,12 +22,7 @@ import {
 import toast from "react-hot-toast";
 import { EMPTY_ILLUSTRATIONS } from "@/components/svg/illustrations";
 
-function greetingText() {
-  const h = new Date().getHours();
-  if (h < 12) return "Доброе утро";
-  if (h < 18) return "Добрый день";
-  return "Добрый вечер";
-}
+
 
 const TOPIC_EMOJI: Record<string, string> = {
   "Технологии": "💻",
