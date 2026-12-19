@@ -1,19 +1,28 @@
 import { Router } from "express";
+
 import {
-  listConnections,
-  listRequests,
-  createConnection,
-  updateConnection,
-  deleteConnection,
+  getConnections,
+  getRequests,
+  getSentRequests,
+  sendRequest,
+  acceptRequest,
+  declineRequest,
+  removeConnection,
 } from "../controllers/connections.controller.js";
+
 import { authMiddleware } from "../middleware/auth.middleware.js";
 
 const router = Router();
 
-router.get("/", authMiddleware, listConnections);
-router.get("/requests", authMiddleware, listRequests);
-router.post("/:userId", authMiddleware, createConnection);
-router.put("/:id/:action", authMiddleware, updateConnection);
-router.delete("/:id", authMiddleware, deleteConnection);
+router.use(authMiddleware);
+
+router.get("/", getConnections);
+router.get("/requests", getRequests);
+router.get("/sent", getSentRequests);
+
+router.post("/:userId", sendRequest);
+router.put("/:id/accept", acceptRequest);
+router.put("/:id/decline", declineRequest);
+router.delete("/:id", removeConnection);
 
 export default router;

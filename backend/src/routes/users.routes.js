@@ -1,40 +1,26 @@
-import { Router } from "express";
-import {
-  getMe,
-  putMe,
-  getUserById,
-  searchUsers,
-  getSuggestions,
-  upsertExperience,
-  deleteExperience,
-  upsertEducation,
-  deleteEducation,
-  toggleSkill,
-  updateUrl,
-  getAnalytics,
-  endorseSkill,
-} from "../controllers/users.controller.js";
+﻿import { Router } from "express";
 import { authMiddleware, optionalAuth } from "../middleware/auth.middleware.js";
+import * as controller from "../controllers/users.controller.js";
 
 const router = Router();
-
-router.get("/me", authMiddleware, getMe);
-router.put("/me", authMiddleware, putMe);
-router.get("/search", searchUsers);
-router.get("/suggestions", authMiddleware, getSuggestions);
-router.post("/me/experience", authMiddleware, upsertExperience);
-router.put("/me/experience/:expId", authMiddleware, upsertExperience);
-router.delete("/me/experience/:expId", authMiddleware, deleteExperience);
-
-router.post("/me/education", authMiddleware, upsertEducation);
-router.put("/me/education/:eduId", authMiddleware, upsertEducation);
-router.delete("/me/education/:eduId", authMiddleware, deleteEducation);
-
-router.post("/me/skills", authMiddleware, toggleSkill);
-router.delete("/me/skills", authMiddleware, toggleSkill);
-router.put("/me/url", authMiddleware, updateUrl);
-router.get("/me/analytics", authMiddleware, getAnalytics);
-router.post("/:id/skills/:skill/endorse", authMiddleware, endorseSkill);
-router.get("/:id", optionalAuth, getUserById);
-
+router.get("/search", controller.searchUsers);
+router.get("/me", authMiddleware, controller.getMe);
+router.get("/:id", optionalAuth, (req, res, next) => {
+  req.user ||= { id: null };
+  next();
+}, controller.getUser);
+router.use(authMiddleware);
+router.get("/suggestions", controller.getSuggestions);
+router.put("/me", controller.updateProfile);
+router.post("/me/experience", controller.addExperience);
+router.put("/me/experience/:expId", controller.updateExperience);
+router.delete("/me/experience/:expId", controller.deleteExperience);
+router.post("/me/education", controller.addEducation);
+router.put("/me/education/:eduId", controller.updateEducation);
+router.delete("/me/education/:eduId", controller.deleteEducation);
+router.post("/me/skills", controller.addSkill);
+router.delete("/me/skills", controller.deleteSkill);
+router.put("/me/url", controller.updateUrl);
+router.get("/me/analytics", controller.getAnalytics);
+router.post("/:id/skills/:skill/endorse", controller.endorseSkill);
 export default router;

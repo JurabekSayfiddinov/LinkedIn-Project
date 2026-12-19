@@ -14,6 +14,7 @@ import newsRoutes from "./routes/news.routes.js";
 import puzzlesRoutes from "./routes/puzzles.routes.js";
 import notificationsRoutes from "./routes/notifications.routes.js";
 import uploadRoutes from "./routes/upload.routes.js";
+import jobsRoutes from "./routes/jobs.routes.js";
 import {
   errorMiddleware,
 } from "./middleware/error.middleware.js";
@@ -44,6 +45,7 @@ app.use("/api/news", newsRoutes);
 app.use("/api/puzzles", puzzlesRoutes);
 app.use("/api/notifications", notificationsRoutes);
 app.use("/api/upload", uploadRoutes);
+app.use("/api/jobs", jobsRoutes);
 
 app.use((req, res) => {
   res.status(404).json({
